@@ -74,7 +74,7 @@ export function PracticeSession({ idiom, onNext, nextLoading }: { idiom: Idiom; 
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-stone-500">
-              {words} tiếng{editing && ' · Ctrl + Enter để nộp'}
+              {words} tiếng
             </span>
             {editing ? (
               <Button variant="dark" onClick={() => grade.mutate()} disabled={words === 0 || unchanged} loading={grade.isPending}>
@@ -140,8 +140,8 @@ export function PracticeSession({ idiom, onNext, nextLoading }: { idiom: Idiom; 
           <div>
             <h3 className="text-sm font-semibold text-stone-900">Bài được chấm thế nào</h3>
             <p className="mt-1 text-sm leading-relaxed text-stone-600">
-              Bài được so với giải nghĩa chuẩn của VIVID và chấm 0–5 theo 4 tiêu chí của bài báo: ý nghĩa cốt lõi, sắc thái và ẩn ý, diễn
-              đạt, độ đầy đủ. Nếu ý nghĩa cốt lõi sai hoàn toàn thì điểm tổng là 0.
+              Hãy viết lại nghĩa của câu bằng lời của bạn rồi nộp bài. Bạn sẽ được chấm từ 0 đến 5 điểm ở bốn phần: ý nghĩa chính, sắc
+              thái và ẩn ý, cách diễn đạt, độ đầy đủ, kèm góp ý để sửa và nộp lại. Nếu hiểu sai ý chính thì bài được 0 điểm.
             </p>
           </div>
         )}

@@ -67,7 +67,7 @@ export default function Dashboard() {
         <Spinner />
       ) : (
         <>
-          <Section title="Tiến độ" count={`chuỗi ${s.streak} ngày · ${s.practiceCount} bài viết · ${s.quizCount} lần trắc nghiệm · ${s.reviewCount} lượt ôn thẻ`}>
+          <Section title="Tiến độ">
             <dl className="grid grid-cols-2 divide-stone-200 rounded-lg border border-stone-200 sm:grid-cols-4 sm:divide-x">
               {stats.map((st) => (
                 <div key={st.label} className="px-4 py-3">

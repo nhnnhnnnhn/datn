@@ -90,7 +90,7 @@ function UserMenu() {
         <div className="absolute right-0 z-40 mt-2 w-60 rounded-md border border-stone-200 bg-white py-1 text-sm shadow-lg">
           <div className="border-b border-stone-100 px-3 py-2">
             <div className="truncate font-medium text-stone-900">{user.name}</div>
-            <div className="truncate text-xs text-stone-500">
+            <div className="text-xs break-all text-stone-500">
               {roleLabel(user.role)} · {user.email}
             </div>
           </div>
