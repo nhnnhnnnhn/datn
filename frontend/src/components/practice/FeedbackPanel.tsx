@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import type { Criterion, GradingResult } from '@/types'
 import { CRITERIA, USE_MOCK } from '@/lib/constants'
-import { VIVID } from '@/lib/vivid'
 import { ScorePill } from '@/components/ui/Score'
 import { cn } from '@/lib/cn'
 
@@ -58,13 +57,6 @@ export function FeedbackPanel({ result }: { result: GradingResult }) {
         })}
       </ul>
       {scores.accuracy === 0 && <p className="mt-2 text-xs text-stone-500">Ý nghĩa cốt lõi được 0 điểm nên điểm tổng bằng 0.</p>}
-      <p className="mt-2 text-xs text-stone-500">
-        4 tiêu chí theo judge aspect-based của{' '}
-        <a href={VIVID.arxivUrl} target="_blank" rel="noreferrer" className="underline decoration-stone-300 underline-offset-2 hover:text-brand-700">
-          VIVID
-        </a>{' '}
-        (κ = {VIVID.judgeKappa.toLocaleString('vi-VN')} so với người chấm); nhóm lỗi theo phần phân tích lỗi của bài báo.
-      </p>
 
       {feedback.strengths.length > 0 && (
         <div className="mt-4">
