@@ -7,7 +7,7 @@ export const ROLE_LABEL: Record<Role, string> = {
 
 export function homePath(role: Role | undefined): string {
   if (role === 'admin') return '/admin'
-  return '/'
+  return '/learn'
 }
 
 // The backend still stores a teacher role; the app only knows students and admins
