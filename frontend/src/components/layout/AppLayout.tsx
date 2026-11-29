@@ -18,7 +18,7 @@ interface NavItem {
 }
 
 const STUDENT_NAV = [
-  { to: '/', label: 'Trang chủ', icon: House, end: true },
+  { to: '/learn', label: 'Trang chủ', icon: House, end: true },
   { to: '/idioms', label: 'Tra cứu', icon: BookOpen, end: false },
   { to: '/practice', label: 'Luyện viết', icon: PenLine, end: false },
   { to: '/sets', label: 'Bộ thẻ', icon: Layers, end: false },
@@ -49,7 +49,7 @@ function StreakCounter() {
   if (!data) return null
   return (
     <Link
-      to="/"
+      to="/learn"
       title={`${data.streak} ngày học liên tiếp`}
       className={cn('flex items-center gap-1 text-sm font-semibold tabular-nums', data.todayCount ? 'text-orange-600' : 'text-stone-400')}
     >

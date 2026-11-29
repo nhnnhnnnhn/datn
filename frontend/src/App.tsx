@@ -37,8 +37,10 @@ function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
   const location = useLocation()
   if (loading) return <Spinner className="min-h-dvh" />
+  if (location.pathname === '/') {
+    return user ? <Navigate to={homePath(appRole(user.role))} replace /> : <Landing />
+  }
   if (!user) {
-    if (location.pathname === '/') return <Landing />
     log.debug('redirect to login', { from: location.pathname })
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
   }
@@ -73,7 +75,7 @@ export default function App() {
           <Route path="idioms/:id" element={<IdiomDetail />} />
           <Route path="profile" element={<Profile />} />
           <Route element={<RequireRole role="student" />}>
-            <Route index element={<Dashboard />} />
+            <Route path="learn" element={<Dashboard />} />
             <Route path="practice" element={<Practice />} />
             <Route path="sets" element={<Sets />} />
             <Route path="sets/:deckId" element={<SetDetail />} />
