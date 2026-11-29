@@ -19,7 +19,7 @@ export function BarList({ items, unit }: { items: BarItem[]; unit: string }) {
             />
           </div>
           <span className="flex items-baseline justify-end gap-1.5 tabular-nums">
-            <span className="font-medium text-stone-900">{item.value.toLocaleString('vi-VN')}</span>
+            <span className="w-11 text-right font-medium text-stone-900">{item.value.toLocaleString('vi-VN')}</span>
             <span className="w-9 text-right text-xs text-stone-500">{total ? Math.round((item.value / total) * 100) : 0}%</span>
           </span>
         </li>

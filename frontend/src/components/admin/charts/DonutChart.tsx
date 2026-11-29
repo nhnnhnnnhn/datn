@@ -28,7 +28,7 @@ export function DonutChart({ slices, centerLabel }: { slices: DonutSlice[]; cent
   const focused = hover === null ? null : slices[hover]
 
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row sm:justify-center lg:flex-col xl:flex-row">
+    <div className="flex flex-col items-center gap-5 sm:flex-row sm:justify-center lg:flex-col">
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="size-40 shrink-0" role="img" aria-label={`Biểu đồ tròn: ${slices.map((s) => `${s.label} ${s.value}`).join(', ')}`}>
         <circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} fill="none" strokeWidth={STROKE} className="stroke-stone-100" />
         <g transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}>
@@ -60,7 +60,7 @@ export function DonutChart({ slices, centerLabel }: { slices: DonutSlice[]; cent
         </text>
       </svg>
 
-      <ul className="w-full max-w-56 space-y-2 text-sm">
+      <ul className="w-full min-w-0 max-w-56 space-y-2 text-sm">
         {slices.map((slice, index) => (
           <li
             key={slice.label}
