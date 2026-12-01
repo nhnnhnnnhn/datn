@@ -1,12 +1,10 @@
 import { Link } from 'react-router'
 import type { Quiz, QuizAnswer, QuizResult } from '@/types'
 import { Button } from '@/components/ui/Button'
-import { sameAnswer } from '@/lib/text'
+import { formatDuration, sameAnswer } from '@/lib/text'
 
 export function LessonSummary({ quiz, answers, result, onExit }: { quiz: Quiz; answers: QuizAnswer[]; result: QuizResult; onExit: () => void }) {
   const accuracy = Math.round((result.correct / result.total) * 100)
-  const minutes = Math.floor(result.durationSec / 60)
-  const seconds = result.durationSec % 60
   const wrong = quiz.questions.filter((q) => !sameAnswer(answers.find((a) => a.questionId === q.id)?.selected ?? [], q.answer))
 
   return (
@@ -24,9 +22,7 @@ export function LessonSummary({ quiz, answers, result, onExit }: { quiz: Quiz; a
           </div>
           <div className="py-3">
             <dt className="text-xs text-stone-500">Thời gian</dt>
-            <dd className="mt-0.5 text-xl font-semibold text-stone-900 tabular-nums">
-              {minutes}:{String(seconds).padStart(2, '0')}
-            </dd>
+            <dd className="mt-0.5 text-xl font-semibold text-stone-900 tabular-nums">{formatDuration(result.durationSec)}</dd>
           </div>
           <div className="py-3">
             <dt className="text-xs text-stone-500">Câu sai</dt>
