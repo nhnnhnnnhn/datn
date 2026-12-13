@@ -64,7 +64,10 @@ export function createLogger(tag: string): Logger {
 }
 
 export function newRequestId(): string {
-  return crypto.randomUUID().replace(/-/g, '').slice(0, 12)
+  // randomUUID only exists in secure contexts (HTTPS or localhost);
+  // getRandomValues works on plain HTTP too.
+  const bytes = crypto.getRandomValues(new Uint8Array(6))
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
 function decodeBase64Url(value: string): string {
