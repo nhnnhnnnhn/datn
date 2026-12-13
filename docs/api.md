@@ -127,8 +127,6 @@ database. `User.role` is `'student' | 'teacher' | 'admin'`. A locked account can
 
 - Scores: 4 criteria (`accuracy`, `nuance`, `fluency`, `completeness`), each 0–5; `accuracy` 0
   forces the overall score to 0.
-- Before grading, an answer that only copies the idiom, is nonsense, or does not try to explain the
-  idiom at all gets 0 with a hint, without calling the grading LLM (`ai/gate`, `GATE_MODEL`).
 - With `GRADING_STRATEGY=routed` the grading model is picked per idiom from the VIVID benchmark
   (topic × linguistic traits, `ai/grading/router.py`), falling back to `LLM_MODEL`, then the
   rule-based grader. The model used is stored in `submissions.ai_model`, not returned.

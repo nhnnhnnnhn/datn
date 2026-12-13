@@ -8,8 +8,6 @@ from app.services.ai_path import ensure_ai_on_path
 
 ensure_ai_on_path()
 
-from ai import gate  # noqa: E402
-from ai.gate import jev as gate_screen  # noqa: E402
 from ai.grading import evaluator  # noqa: E402
 from ai.grading.router import rank_routes  # noqa: E402
 
@@ -111,43 +109,6 @@ def test_attempts_skip_gemini_without_google_key():
     assert [a["model"] for a in attempts] == ["openai/gpt-4o"]
 
 
-# --- screening -------------------------------------------------------------------
-
-
-def test_copy_rule():
-    assert gate.copied_phrase("Ăn cháo đá bát", "ăn cháo đá bát")
-    assert gate.copied_phrase("Ăn cháo đá bát", "Ăn cháo, đá bát!")
-    assert not gate.copied_phrase("Ăn cháo đá bát", "chê kẻ vô ơn, được giúp rồi quay lưng")
-
-
-def test_screen_blocks_only_above_threshold(monkeypatch):
-    monkeypatch.setattr(
-        gate_screen, "ask_jev", lambda *a, **k: {"nonsense": 0.95, "off_topic": 0.1}
-    )
-    assert gate.screen("A", "B", "asdf qwer", model="typesafe/jev-1.14", api_key="k") == "nonsense"
-    monkeypatch.setattr(gate_screen, "ask_jev", lambda *a, **k: {"nonsense": 0.6, "off_topic": 0.2})
-    assert gate.screen("A", "B", "câu trả lời", model="typesafe/jev-1.14", api_key="k") is None
-
-
-def test_off_topic_needs_no_explanation_attempt():
-    # Unrelated chatter: blocked
-    assert gate.decide({"nonsense": 0.05, "off_topic": 0.9, "attempt": 0.04}) == "off_topic"
-    # A wrong explanation (meaning of another idiom) still gets graded
-    assert gate.decide({"nonsense": 0.05, "off_topic": 0.9, "attempt": 0.5}) is None
-
-
-def test_screen_lets_answer_through_when_jev_fails(monkeypatch):
-    def boom(*a, **k):
-        raise TimeoutError
-
-    monkeypatch.setattr(gate_screen, "ask_jev", boom)
-    assert gate.screen("A", "B", "câu trả lời", model="typesafe/jev-1.14", api_key="k") is None
-
-
-def test_screen_off_without_model():
-    assert gate.screen("A", "B", "câu trả lời", model=None, api_key="k") is None
-
-
 # --- endpoint --------------------------------------------------------------------
 
 
@@ -160,15 +121,6 @@ def settings(monkeypatch):
 
     monkeypatch.setattr(grading_service, "get_settings", fake)
     return values
-
-
-def test_copied_answer_is_blocked_without_llm(client, settings, monkeypatch):
-    settings.update(llm_api_key="k", llm_model="openai/gpt-4o")
-    monkeypatch.setattr(evaluator, "chat_json", lambda *a, **k: pytest.fail("LLM called"))
-    res = client.post("/grading", json={"idiomId": 1, "answer": "một"})
-    assert res.status_code == 200
-    assert res.json()["overall"] == 0
-    assert "chép lại" in res.json()["feedback"]["summary"]
 
 
 def test_routed_grading_records_model(client, settings, session_factory, monkeypatch):

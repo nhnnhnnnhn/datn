@@ -42,10 +42,6 @@ class Settings(BaseSettings):
     grading_strategy: str = "single"
     # JSON map benchmark model name -> API id for routed grading. Empty = default map.
     grading_models: str = ""
-    # Decision model that screens answers before grading (e.g. typesafe/jev-1.14). Empty = off.
-    gate_model: str = ""
-    # Block only when the decision model is at least this sure.
-    gate_threshold: float = 0.7
     # Embedding model for "similar meaning" search (OpenRouter id). Empty = off.
     embedding_model: str = ""
     # Public path prefix when behind nginx (/api → backend). Empty for local :8000.

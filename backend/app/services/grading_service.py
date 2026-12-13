@@ -71,19 +71,6 @@ def grading_attempts(settings: Settings, topic: str | None, traits: list[str]) -
     return attempts
 
 
-def _screen(settings: Settings, idiom: Idiom, answer: str) -> str | None:
-    from ai.gate import screen
-
-    return screen(
-        idiom.phrase,
-        idiom.meaning,
-        answer,
-        model=settings.gate_model or None,
-        api_key=settings.llm_api_key or None,
-        threshold=settings.gate_threshold,
-    )
-
-
 def _grade_single(settings: Settings, idiom: Idiom, answer: str, meta: dict) -> dict:
     from ai.grading.evaluator import grade_explanation
 
@@ -142,13 +129,7 @@ def grade(db: Session, user: User, idiom_id: int, answer: str) -> dict:
     settings = get_settings()
     meta = idiom_out(idiom)
 
-    blocked = _screen(settings, idiom, answer)
-    if blocked:
-        from ai.gate import blocked_result
-
-        result = blocked_result(blocked)
-        result["ai_model"] = f"gate:{blocked}"
-    elif settings.grading_strategy == "routed":
+    if settings.grading_strategy == "routed":
         result = _grade_routed(settings, idiom, answer, meta)
     else:
         result = _grade_single(settings, idiom, answer, meta)
