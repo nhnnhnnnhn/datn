@@ -35,6 +35,19 @@ class Settings(BaseSettings):
     llm_base_url: str = ""
     # When true, quiz generation may call the LLM for meaning/reverse/fill_blank.
     quiz_use_llm: bool = False
+    # Google AI Studio key: Gemini models called directly (not through OpenRouter).
+    gemini_api_key: str = ""
+    # "single" = grade with llm_model; "routed" = pick the model per idiom from the
+    # VIVID benchmark tables (topic x linguistic trait), see ai/grading/router.py.
+    grading_strategy: str = "single"
+    # JSON map benchmark model name -> API id for routed grading. Empty = default map.
+    grading_models: str = ""
+    # Decision model that screens answers before grading (e.g. typesafe/jev-1.14). Empty = off.
+    gate_model: str = ""
+    # Block only when the decision model is at least this sure.
+    gate_threshold: float = 0.7
+    # Embedding model for "similar meaning" search (OpenRouter id). Empty = off.
+    embedding_model: str = ""
     # Public path prefix when behind nginx (/api → backend). Empty for local :8000.
     root_path: str = ""
     log_level: str = "INFO"

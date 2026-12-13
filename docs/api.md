@@ -98,7 +98,7 @@ database. `User.role` is `'student' | 'teacher' | 'admin'`. A locked account can
 
 | Method | Path | Body / query | Response | Errors |
 |---|---|---|---|---|
-| GET | `/idioms` | `q?, topic?: TopicId, trait?: TraitId, page?, pageSize?` | `Paginated<Idiom>` | — |
+| GET | `/idioms` | `q?, topic?: TopicId, trait?: TraitId, page?, pageSize?` | `Paginated<Idiom> & { similar: Idiom[] }` | — |
 | GET | `/idioms/daily` | — | `Idiom` | — |
 | GET | `/idioms/random` | `topic?, trait?` | `Idiom` | — |
 | GET | `/idioms/{id}` | — | `Idiom` | 404 |
@@ -107,6 +107,8 @@ database. `User.role` is `'student' | 'teacher' | 'admin'`. A locked account can
 | PATCH | `/admin/idioms/{id}` | `IdiomInput` (replaces every editable field) | `Idiom` | 400, 403, 404 (also when archived), 409 duplicate phrase |
 | DELETE | `/admin/idioms/{id}` | — | 204; archives the idiom (suggest an `archived_at` column) | 403, 404 |
 
+- `similar`: with `q` on page 1, up to 5 idioms close in meaning that the text search did not match
+  (embedding search, needs `EMBEDDING_MODEL`; otherwise always `[]`). Same topic/trait filters.
 - Admin only for the three writes. **Deleting archives:** an archived idiom is left out of `GET /idioms`,
   `daily`, `random`, `neighbors` and of decks and quizzes generated afterwards, but `GET /idioms/{id}`
   still returns it so grading history and flashcards that reference it keep working.
@@ -125,6 +127,11 @@ database. `User.role` is `'student' | 'teacher' | 'admin'`. A locked account can
 
 - Scores: 4 criteria (`accuracy`, `nuance`, `fluency`, `completeness`), each 0–5; `accuracy` 0
   forces the overall score to 0.
+- Before grading, an answer that only copies the idiom, is nonsense, or does not try to explain the
+  idiom at all gets 0 with a hint, without calling the grading LLM (`ai/gate`, `GATE_MODEL`).
+- With `GRADING_STRATEGY=routed` the grading model is picked per idiom from the VIVID benchmark
+  (topic × linguistic traits, `ai/grading/router.py`), falling back to `LLM_MODEL`, then the
+  rule-based grader. The model used is stored in `submissions.ai_model`, not returned.
 - **OPEN:** LLM latency. The UI shows a spinner; a synchronous response under ~15 s is assumed.
 
 ### Quizzes

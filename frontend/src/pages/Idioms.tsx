@@ -53,6 +53,7 @@ export default function Idioms() {
   })
 
   const items = query.data?.items ?? []
+  const similar = page === 1 ? (query.data?.similar ?? []) : []
   const total = query.data?.total ?? 0
   const pages = Math.max(1, Math.ceil(total / pageSize))
 
@@ -115,8 +116,10 @@ export default function Idioms() {
             <ErrorMessage error={query.error} />
           ) : query.isLoading ? (
             <Spinner />
-          ) : items.length === 0 ? (
+          ) : items.length === 0 && similar.length === 0 ? (
             <EmptyState title="Không tìm thấy câu phù hợp" description="Thử từ khoá ngắn hơn, gõ không dấu, hoặc bỏ bớt bộ lọc." />
+          ) : items.length === 0 ? (
+            <p className="text-stone-600">Không có câu nào chứa đúng từ khoá này. Dưới đây là những câu có nghĩa gần.</p>
           ) : (
             <>
               <div className="-mt-4">
@@ -142,6 +145,16 @@ export default function Idioms() {
                 </label>
               </div>
             </>
+          )}
+          {!query.error && !query.isLoading && similar.length > 0 && (
+            <div className="mt-10">
+              <h3 className="text-sm font-semibold tracking-wide text-stone-500 uppercase">Câu có nghĩa gần</h3>
+              <div className="mt-1">
+                {similar.map((idiom) => (
+                  <IdiomResult key={idiom.id} idiom={idiom} />
+                ))}
+              </div>
+            </div>
           )}
         </Section>
 
