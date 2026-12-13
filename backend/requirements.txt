@@ -12,3 +12,4 @@ python-dotenv
 openai
 pytest
 httpx
+numpy

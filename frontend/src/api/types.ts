@@ -12,6 +12,7 @@ import type {
   GradingResult,
   Idiom,
   IdiomInput,
+  IdiomPage,
   IdiomQuery,
   Paginated,
   ProfileUpdate,
@@ -47,7 +48,7 @@ export interface Api {
     archiveIdiom(id: number): Promise<void>
   }
   idioms: {
-    list(query: IdiomQuery): Promise<Paginated<Idiom>>
+    list(query: IdiomQuery): Promise<IdiomPage>
     get(id: number): Promise<Idiom>
     daily(): Promise<Idiom>
     random(query?: Pick<IdiomQuery, 'topic' | 'trait'>): Promise<Idiom>

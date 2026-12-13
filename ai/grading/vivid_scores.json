@@ -1,0 +1,325 @@
+{
+ "source": "Do et al., VIVID (LREC 2026), Table 3 (mean score by topic) and Table 4 (mean score by linguistic trait). Scores measure explanation quality (0-5), judged by GPT-4.1.",
+ "entries": [
+  {
+   "model": "vistral-7b-chat",
+   "prompt": "zero",
+   "topics": {
+    "love": 0.25,
+    "virtues": 0.49,
+    "criticism": 0.24,
+    "work_nature": 0.34,
+    "social": 0.42,
+    "life_lessons": 0.44,
+    "other": 0.39
+   },
+   "traits": {
+    "literal": 0.4,
+    "sino_vietnamese": 0.38,
+    "uncommon_vocab": 0.27,
+    "folk_knowledge": 0.34,
+    "pragmatic": 0.24
+   }
+  },
+  {
+   "model": "vistral-7b-chat",
+   "prompt": "few",
+   "topics": {
+    "love": 0.54,
+    "virtues": 1.37,
+    "criticism": 0.58,
+    "work_nature": 0.69,
+    "social": 0.69,
+    "life_lessons": 0.83,
+    "other": 0.7
+   },
+   "traits": {
+    "literal": 0.76,
+    "sino_vietnamese": 0.82,
+    "uncommon_vocab": 0.57,
+    "folk_knowledge": 0.74,
+    "pragmatic": 0.58
+   }
+  },
+  {
+   "model": "greenmind-medium-14b-r1",
+   "prompt": "zero",
+   "topics": {
+    "love": 1.05,
+    "virtues": 1.4,
+    "criticism": 0.99,
+    "work_nature": 0.9,
+    "social": 1.04,
+    "life_lessons": 1.37,
+    "other": 1.06
+   },
+   "traits": {
+    "literal": 0.91,
+    "sino_vietnamese": 1.3,
+    "uncommon_vocab": 0.91,
+    "folk_knowledge": 1.04,
+    "pragmatic": 0.97
+   }
+  },
+  {
+   "model": "greenmind-medium-14b-r1",
+   "prompt": "few",
+   "topics": {
+    "love": 0.95,
+    "virtues": 1.12,
+    "criticism": 0.94,
+    "work_nature": 0.91,
+    "social": 0.86,
+    "life_lessons": 1.28,
+    "other": 0.97
+   },
+   "traits": {
+    "literal": 0.95,
+    "sino_vietnamese": 1.2,
+    "uncommon_vocab": 0.8,
+    "folk_knowledge": 1.06,
+    "pragmatic": 0.94
+   }
+  },
+  {
+   "model": "vinallama-7b-chat",
+   "prompt": "zero",
+   "topics": {
+    "love": 0.13,
+    "virtues": 0.16,
+    "criticism": 0.08,
+    "work_nature": 0.11,
+    "social": 0.1,
+    "life_lessons": 0.22,
+    "other": 0.1
+   },
+   "traits": {
+    "literal": 0.07,
+    "sino_vietnamese": 0.12,
+    "uncommon_vocab": 0.06,
+    "folk_knowledge": 0.15,
+    "pragmatic": 0.1
+   }
+  },
+  {
+   "model": "vinallama-7b-chat",
+   "prompt": "few",
+   "topics": {
+    "love": 0.23,
+    "virtues": 0.33,
+    "criticism": 0.14,
+    "work_nature": 0.16,
+    "social": 0.31,
+    "life_lessons": 0.41,
+    "other": 0.17
+   },
+   "traits": {
+    "literal": 0.12,
+    "sino_vietnamese": 0.28,
+    "uncommon_vocab": 0.18,
+    "folk_knowledge": 0.26,
+    "pragmatic": 0.18
+   }
+  },
+  {
+   "model": "llama-4-scout",
+   "prompt": "zero",
+   "topics": {
+    "love": 0.86,
+    "virtues": 1.27,
+    "criticism": 0.92,
+    "work_nature": 0.76,
+    "social": 0.88,
+    "life_lessons": 0.96,
+    "other": 1.01
+   },
+   "traits": {
+    "literal": 0.94,
+    "sino_vietnamese": 1.18,
+    "uncommon_vocab": 0.75,
+    "folk_knowledge": 0.83,
+    "pragmatic": 0.83
+   }
+  },
+  {
+   "model": "llama-4-scout",
+   "prompt": "few",
+   "topics": {
+    "love": 1.04,
+    "virtues": 1.61,
+    "criticism": 1.17,
+    "work_nature": 1.19,
+    "social": 1.24,
+    "life_lessons": 1.39,
+    "other": 1.19
+   },
+   "traits": {
+    "literal": 1.19,
+    "sino_vietnamese": 1.5,
+    "uncommon_vocab": 1.1,
+    "folk_knowledge": 1.25,
+    "pragmatic": 1.18
+   }
+  },
+  {
+   "model": "llama-sea-lion-v3-8b-it",
+   "prompt": "zero",
+   "topics": {
+    "love": 0.46,
+    "virtues": 0.8,
+    "criticism": 0.54,
+    "work_nature": 0.54,
+    "social": 0.5,
+    "life_lessons": 0.72,
+    "other": 0.55
+   },
+   "traits": {
+    "literal": 0.48,
+    "sino_vietnamese": 0.74,
+    "uncommon_vocab": 0.46,
+    "folk_knowledge": 0.58,
+    "pragmatic": 0.54
+   }
+  },
+  {
+   "model": "llama-sea-lion-v3-8b-it",
+   "prompt": "few",
+   "topics": {
+    "love": 0.62,
+    "virtues": 0.61,
+    "criticism": 0.6,
+    "work_nature": 0.68,
+    "social": 0.56,
+    "life_lessons": 0.78,
+    "other": 0.59
+   },
+   "traits": {
+    "literal": 0.59,
+    "sino_vietnamese": 0.79,
+    "uncommon_vocab": 0.52,
+    "folk_knowledge": 0.7,
+    "pragmatic": 0.58
+   }
+  },
+  {
+   "model": "qwen3-14b",
+   "prompt": "zero",
+   "topics": {
+    "love": 1.15,
+    "virtues": 1.75,
+    "criticism": 0.95,
+    "work_nature": 1.01,
+    "social": 1.07,
+    "life_lessons": 1.28,
+    "other": 0.95
+   },
+   "traits": {
+    "literal": 0.85,
+    "sino_vietnamese": 1.37,
+    "uncommon_vocab": 0.92,
+    "folk_knowledge": 1.1,
+    "pragmatic": 1.0
+   }
+  },
+  {
+   "model": "qwen3-14b",
+   "prompt": "few",
+   "topics": {
+    "love": 0.86,
+    "virtues": 1.69,
+    "criticism": 1.01,
+    "work_nature": 1.07,
+    "social": 1.07,
+    "life_lessons": 1.37,
+    "other": 0.99
+   },
+   "traits": {
+    "literal": 0.96,
+    "sino_vietnamese": 1.34,
+    "uncommon_vocab": 0.92,
+    "folk_knowledge": 1.16,
+    "pragmatic": 1.03
+   }
+  },
+  {
+   "model": "gemini-2.5-flash",
+   "prompt": "zero",
+   "topics": {
+    "love": 2.51,
+    "virtues": 2.94,
+    "criticism": 2.22,
+    "work_nature": 1.76,
+    "social": 2.36,
+    "life_lessons": 2.69,
+    "other": 2.03
+   },
+   "traits": {
+    "literal": 1.7,
+    "sino_vietnamese": 3.04,
+    "uncommon_vocab": 2.3,
+    "folk_knowledge": 2.15,
+    "pragmatic": 2.19
+   }
+  },
+  {
+   "model": "gemini-2.5-flash",
+   "prompt": "few",
+   "topics": {
+    "love": 2.54,
+    "virtues": 2.86,
+    "criticism": 2.51,
+    "work_nature": 2.44,
+    "social": 2.52,
+    "life_lessons": 2.89,
+    "other": 2.46
+   },
+   "traits": {
+    "literal": 2.34,
+    "sino_vietnamese": 3.11,
+    "uncommon_vocab": 2.45,
+    "folk_knowledge": 2.57,
+    "pragmatic": 2.55
+   }
+  },
+  {
+   "model": "gpt-4o",
+   "prompt": "zero",
+   "topics": {
+    "love": 2.33,
+    "virtues": 3.08,
+    "criticism": 2.32,
+    "work_nature": 2.41,
+    "social": 2.58,
+    "life_lessons": 2.6,
+    "other": 2.44
+   },
+   "traits": {
+    "literal": 2.43,
+    "sino_vietnamese": 2.86,
+    "uncommon_vocab": 2.33,
+    "folk_knowledge": 2.39,
+    "pragmatic": 2.44
+   }
+  },
+  {
+   "model": "gpt-4o",
+   "prompt": "few",
+   "topics": {
+    "love": 1.75,
+    "virtues": 2.9,
+    "criticism": 1.95,
+    "work_nature": 1.91,
+    "social": 1.89,
+    "life_lessons": 2.31,
+    "other": 1.97
+   },
+   "traits": {
+    "literal": 1.97,
+    "sino_vietnamese": 2.36,
+    "uncommon_vocab": 1.89,
+    "folk_knowledge": 2.04,
+    "pragmatic": 1.92
+   }
+  }
+ ]
+}

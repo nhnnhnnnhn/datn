@@ -42,6 +42,11 @@ export interface Paginated<T> {
   pageSize: number
 }
 
+/** Idiom search: text matches (paged) plus, on page 1, idioms close in meaning. */
+export interface IdiomPage extends Paginated<Idiom> {
+  similar?: Idiom[]
+}
+
 export type SignUpRole = 'student'
 export type Role = SignUpRole | 'admin'
 

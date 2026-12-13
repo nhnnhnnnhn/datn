@@ -7,6 +7,7 @@ import { isDue, isLearned, isNewCard, newSrs, schedule } from '@/lib/srs'
 import { normalize, sameAnswer, toDateKey } from '@/lib/text'
 import { createLogger } from '@/lib/logger'
 import { IDIOMS, idiomIndex, type SearchEntry } from './idiomStore'
+import { similarIndices } from './similar'
 import { gradeAnswer } from './grader'
 import { generateQuestions } from './quizGen'
 import { adminMock, DEMO_ADMIN_EMAIL, ensureDemoAdmin, isActive, migrateLegacy } from './admin'
@@ -183,7 +184,15 @@ const rawMockApi: Api = {
       )
       ranked.sort((a, b) => a.rank - b.rank || a.idiom.phrase.localeCompare(b.idiom.phrase, 'vi'))
       const start = (page - 1) * pageSize
-      return { items: ranked.slice(start, start + pageSize).map((r) => r.idiom), total: ranked.length, page, pageSize }
+      let similar: Idiom[] = []
+      if (q && page === 1) {
+        const matched = new Set(ranked.map((r) => r.idiom.id))
+        const exclude = new Set(IDIOMS.flatMap((idiom, i) => (matched.has(idiom.id) ? [i] : [])))
+        similar = similarIndices(q, search, exclude)
+          .map((i) => IDIOMS[i])
+          .filter((idiom) => (!topic || idiom.topic === topic) && (!trait || idiom.traits.includes(trait)))
+      }
+      return { items: ranked.slice(start, start + pageSize).map((r) => r.idiom), total: ranked.length, page, pageSize, similar }
     },
     async get(id) {
       await delay(150)
