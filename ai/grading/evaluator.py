@@ -9,7 +9,7 @@ when no LLM key is available or the call fails.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -102,16 +102,11 @@ CUES = [
 
 FIGURATIVE_CUES = ["ví như", "nghĩa bóng", "ẩn dụ", "tượng trưng", "tính cách", "hàm ý"]
 
-_PROMPTS_DIR = Path(__file__).resolve().parents[1] / "prompts"
+_PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "grading.txt"
 
 
 def _load_prompt() -> str:
-    return (_PROMPTS_DIR / "grading.txt").read_text(encoding="utf-8")
-
-
-def _load_examples() -> str:
-    """Three graded sample answers: the few-shot block of the grading prompt."""
-    return (_PROMPTS_DIR / "grading_examples.txt").read_text(encoding="utf-8")
+    return _PROMPT_PATH.read_text(encoding="utf-8")
 
 
 def _tokens(text: str) -> set[str]:
@@ -353,13 +348,8 @@ def grade_with_llm(
     base_url: str | None = None,
     traits: Sequence[str] | None = None,
     topic: str | None = None,
-    few_shot: bool = True,
 ) -> dict[str, Any]:
-    """LLM-as-a-Judge with VIVID aspects + learner-friendly JSON feedback.
-
-    few_shot=True adds three graded sample answers to the prompt (the original
-    prompt); False sends the rubric alone (zero-shot).
-    """
+    """LLM-as-a-Judge with VIVID aspects + learner-friendly JSON feedback."""
     traits = list(traits or [])
     trait_text = ", ".join(TRAIT_LABELS.get(t, t) for t in traits) if traits else "không rõ"
     prompt = _load_prompt().format(
@@ -368,7 +358,6 @@ def grade_with_llm(
         answer=answer.strip(),
         topic=topic or "không rõ",
         traits=trait_text,
-        examples=_load_examples() + "\n" if few_shot else "",
     )
     data = chat_json(
         [{"role": "user", "content": prompt}],
@@ -379,9 +368,7 @@ def grade_with_llm(
         max_tokens=1600,
     )
     data["method"] = "llm"
-    result = normalize_result(data, prefer_weighted_overall=False)
-    result["model"] = model
-    return result
+    return normalize_result(data, prefer_weighted_overall=False)
 
 
 def grade_explanation(
@@ -429,47 +416,3 @@ def grade_explanation(
             return result
 
     return grade_heuristic(phrase, reference, answer, traits=traits, topic=topic)
-
-
-def grade_routed(
-    phrase: str,
-    reference: str,
-    answer: str,
-    attempts: Sequence[Mapping[str, Any]],
-    *,
-    traits: Sequence[str] | None = None,
-    topic: str | None = None,
-) -> dict[str, Any]:
-    """
-    Try each grading attempt in order and return the first that succeeds.
-
-    Each attempt is a mapping with `model`, `api_key`, `base_url` and `few_shot`.
-    When every attempt fails (or none is given) the heuristic grader answers.
-    The result's `model` names the model that graded it.
-    """
-    answer = (answer or "").strip()
-    if not answer:
-        return _empty_result("Bài làm đang để trống. Hãy viết ít nhất một câu giải thích.")
-
-    for attempt in attempts:
-        if not attempt.get("model") or not resolve_api_key(attempt.get("api_key")):
-            continue
-        try:
-            return grade_with_llm(
-                phrase,
-                reference,
-                answer,
-                model=attempt["model"],
-                api_key=attempt.get("api_key"),
-                base_url=attempt.get("base_url"),
-                traits=traits,
-                topic=topic,
-                few_shot=bool(attempt.get("few_shot", True)),
-            )
-        except Exception:
-            continue
-
-    result = grade_heuristic(phrase, reference, answer, traits=traits, topic=topic)
-    if attempts:
-        result["method"] = "heuristic_fallback"
-    return result

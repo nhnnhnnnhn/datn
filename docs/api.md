@@ -127,9 +127,6 @@ database. `User.role` is `'student' | 'teacher' | 'admin'`. A locked account can
 
 - Scores: 4 criteria (`accuracy`, `nuance`, `fluency`, `completeness`), each 0–5; `accuracy` 0
   forces the overall score to 0.
-- With `GRADING_STRATEGY=routed` the grading model is picked per idiom from the VIVID benchmark
-  (topic × linguistic traits, `ai/grading/router.py`), falling back to `LLM_MODEL`, then the
-  rule-based grader. The model used is stored in `submissions.ai_model`, not returned.
 - **OPEN:** LLM latency. The UI shows a spinner; a synchronous response under ~15 s is assumed.
 
 ### Quizzes
