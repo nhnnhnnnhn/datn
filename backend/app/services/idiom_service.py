@@ -12,6 +12,7 @@ from app.lib.aspects import ASPECT_ID_BY_TOPIC, ASPECT_ID_BY_TRAIT
 from app.lib.serializers import idiom_out
 from app.lib.text import fold
 from app.models import Idiom, IdiomAspect, IdiomType
+from app.services import semantic_search
 
 
 def _norm(text: str) -> str:
@@ -48,6 +49,7 @@ def list_idioms(
         query = query.filter(Idiom.aspects.any(IdiomAspect.id == ASPECT_ID_BY_TOPIC[topic]))
     if trait and trait in ASPECT_ID_BY_TRAIT:
         query = query.filter(Idiom.aspects.any(IdiomAspect.id == ASPECT_ID_BY_TRAIT[trait]))
+    filtered = query
 
     if q:
         like = f"%{q.strip()}%"
@@ -66,7 +68,19 @@ def list_idioms(
             )
         )
 
-    return {"items": items, "total": total, "page": page, "pageSize": page_size}
+    similar: list[dict] = []
+    if q and page == 1 and semantic_search.enabled():
+        exact_ids = {i for (i,) in query.with_entities(Idiom.id).all()}
+        allowed = {i for (i,) in filtered.with_entities(Idiom.id).all()} if topic or trait else None
+        similar = semantic_search.similar(db, q, exclude_ids=exact_ids, allowed_ids=allowed)
+
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "pageSize": page_size,
+        "similar": similar,
+    }
 
 
 def daily_idiom(db: Session) -> dict:
@@ -180,6 +194,7 @@ def create_idiom(db: Session, body) -> dict:
     _apply(db, idiom, data)
     db.add(idiom)
     db.commit()
+    semantic_search.refresh_idiom_quietly(db, idiom.id)
     return idiom_out(_load(db, idiom.id))
 
 
@@ -194,6 +209,7 @@ def update_idiom(db: Session, idiom_id: int, body) -> dict:
     idiom = _active(db, idiom_id)
     _apply(db, idiom, _clean(db, body, except_id=idiom.id))
     db.commit()
+    semantic_search.refresh_idiom_quietly(db, idiom_id)
     return idiom_out(_load(db, idiom_id))
 
 
@@ -201,3 +217,4 @@ def archive_idiom(db: Session, idiom_id: int) -> None:
     idiom = _active(db, idiom_id)
     idiom.archived_at = datetime.now(UTC)
     db.commit()
+    semantic_search.invalidate()

@@ -9,6 +9,7 @@ import { cn } from '@/lib/cn'
 
 const MIN_QUERY_LENGTH = 2
 const MAX_RESULTS = 6
+const SIMILAR_RESULTS = 3
 
 export function HeaderSearch() {
   const navigate = useNavigate()
@@ -29,6 +30,9 @@ export function HeaderSearch() {
     meta: { tag: 'IDIOM' },
   })
   const items = debounced === term ? (results.data?.items ?? []) : []
+  const similar = debounced === term ? (results.data?.similar ?? []).slice(0, SIMILAR_RESULTS) : []
+  // Keyboard order: text matches first, then idioms close in meaning
+  const options = [...items, ...similar]
   const waiting = debounced !== term || results.isFetching
 
   useEffect(() => {
@@ -51,7 +55,7 @@ export function HeaderSearch() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
-    const picked = items[active]
+    const picked = options[active]
     if (picked) navigate(`/idioms/${picked.id}`)
     else goToList()
   }
@@ -60,11 +64,11 @@ export function HeaderSearch() {
     if (e.key === 'Escape') {
       setOpen(false)
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      if (items.length === 0) return
+      if (options.length === 0) return
       e.preventDefault()
       setOpen(true)
       const step = e.key === 'ArrowDown' ? 1 : -1
-      setActive((i) => (i + step + items.length) % items.length)
+      setActive((i) => (i + step + options.length) % options.length)
     }
   }
 
@@ -97,32 +101,38 @@ export function HeaderSearch() {
             <p role="alert" className="px-3 py-3 text-red-700">
               Không tìm được, thử lại sau.
             </p>
-          ) : waiting && items.length === 0 ? (
+          ) : waiting && options.length === 0 ? (
             <p className="px-3 py-3 text-stone-500">Đang tìm…</p>
-          ) : items.length === 0 ? (
+          ) : options.length === 0 ? (
             <p className="px-3 py-3 text-stone-500">Không có câu nào phù hợp.</p>
           ) : (
             <ul id={listId} role="listbox" aria-label="Kết quả tra nhanh">
-              {items.map((idiom, i) => (
-                <li
-                  key={idiom.id}
-                  id={`${listId}-${i}`}
-                  role="option"
-                  aria-selected={i === active}
-                  onMouseEnter={() => setActive(i)}
-                  onMouseDown={(e) => {
-                    e.preventDefault()
-                    navigate(`/idioms/${idiom.id}`)
-                  }}
-                  className={cn('cursor-pointer px-3 py-2', i === active ? 'bg-brand-50' : 'hover:bg-stone-50')}
-                >
-                  <span className="block font-serif font-semibold text-stone-900">{idiom.phrase}</span>
-                  <span className="mt-0.5 block truncate text-xs text-stone-500">{firstSentence(idiom.explanation)}</span>
+              {options.map((idiom, i) => (
+                <li key={idiom.id} role="presentation">
+                  {i === items.length && (
+                    <p role="presentation" className="border-t border-stone-100 px-3 pt-2 pb-1 text-xs font-semibold text-stone-500">
+                      Câu có nghĩa gần
+                    </p>
+                  )}
+                  <div
+                    id={`${listId}-${i}`}
+                    role="option"
+                    aria-selected={i === active}
+                    onMouseEnter={() => setActive(i)}
+                    onMouseDown={(e) => {
+                      e.preventDefault()
+                      navigate(`/idioms/${idiom.id}`)
+                    }}
+                    className={cn('cursor-pointer px-3 py-2', i === active ? 'bg-brand-50' : 'hover:bg-stone-50')}
+                  >
+                    <span className="block font-serif font-semibold text-stone-900">{idiom.phrase}</span>
+                    <span className="mt-0.5 block truncate text-xs text-stone-500">{firstSentence(idiom.explanation)}</span>
+                  </div>
                 </li>
               ))}
             </ul>
           )}
-          {items.length > 0 && (
+          {options.length > 0 && (
             <button
               type="button"
               onMouseDown={(e) => {
