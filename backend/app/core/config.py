@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     llm_base_url: str = ""
     # When true, quiz generation may call the LLM for meaning/reverse/fill_blank.
     quiz_use_llm: bool = False
+    # Embedding model for "similar meaning" search (OpenRouter id). Empty = off.
+    embedding_model: str = ""
     # Public path prefix when behind nginx (/api → backend). Empty for local :8000.
     root_path: str = ""
     log_level: str = "INFO"

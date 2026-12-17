@@ -9,7 +9,7 @@ import { EmptyState, ErrorMessage, Spinner } from '@/components/ui/Feedback'
 import { LessonPlayer } from '@/components/lesson/LessonPlayer'
 import { QUESTION_TYPES, TOPICS, TOPIC_IDS, TRAITS, TRAIT_IDS } from '@/lib/constants'
 import { createLogger } from '@/lib/logger'
-import { formatRelative } from '@/lib/text'
+import { formatDuration, formatRelative } from '@/lib/text'
 
 const ALL_TYPES = Object.keys(QUESTION_TYPES) as QuestionType[]
 const log = createLogger('QUIZ')
@@ -79,7 +79,7 @@ export default function Quiz() {
             <div>
               <Label htmlFor="quiz-count">Số câu</Label>
               <Select id="quiz-count" value={count} onChange={(e) => setCount(Number(e.target.value))}>
-                {[5, 10, 15].map((n) => (
+                {[5, 10, 15, 20, 30, 40, 50].map((n) => (
                   <option key={n} value={n}>
                     {n} câu
                   </option>
@@ -128,7 +128,9 @@ export default function Quiz() {
                   <span className="text-stone-800">
                     Đúng {r.correct}/{r.total} câu
                   </span>
-                  <span className="text-xs text-stone-500">{formatRelative(r.createdAt)}</span>
+                  <span className="text-xs text-stone-500">
+                    {formatDuration(r.durationSec)} · {formatRelative(r.createdAt)}
+                  </span>
                 </li>
               ))}
             </ul>

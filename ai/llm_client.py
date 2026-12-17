@@ -96,6 +96,23 @@ def chat_text(
     return (resp.choices[0].message.content or "").strip()
 
 
+def embed_texts(
+    texts: list[str],
+    *,
+    model: str,
+    api_key: str | None = None,
+    base_url: str | None = None,
+    batch_size: int = 64,
+) -> list[list[float]]:
+    """Embed texts with an OpenAI-compatible /embeddings endpoint, in input order."""
+    client = make_client(api_key=api_key, model=model, base_url=base_url)
+    vectors: list[list[float]] = []
+    for start in range(0, len(texts), batch_size):
+        resp = client.embeddings.create(model=model, input=texts[start : start + batch_size])
+        vectors.extend(d.embedding for d in sorted(resp.data, key=lambda d: d.index))
+    return vectors
+
+
 def chat_json(
     messages: list[dict[str, str]],
     *,

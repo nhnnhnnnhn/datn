@@ -37,6 +37,10 @@ export function toDateKey(d: Date): string {
   return `${y}-${m}-${day}`
 }
 
+export function formatDuration(totalSec: number): string {
+  return `${Math.floor(totalSec / 60)}:${String(totalSec % 60).padStart(2, '0')}`
+}
+
 export function formatRelative(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime()
   const min = Math.round(diff / 60000)

@@ -1,7 +1,17 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String, Text, UniqueConstraint, func
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import (
+    DateTime,
+    Enum,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.orm import Mapped, deferred, mapped_column, relationship
 
 from app.db.base import Base
 from app.db.types import JsonText
@@ -23,6 +33,15 @@ class Idiom(Base):
         DateTime(timezone=True),
         server_default=func.now(),
     )
+    # Deleting an idiom archives it: hidden from students, kept for study history
+    archived_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+        index=True,
+    )
+    # float32 vector of "phrase. meaning" for similar-meaning search; loaded only on demand
+    embedding: Mapped[bytes | None] = deferred(mapped_column(LargeBinary, nullable=True))
+    embedding_model: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
     aspects = relationship("IdiomAspect", secondary="idiom_aspect_map", back_populates="idioms")
     submissions = relationship("Submission", back_populates="idiom")
