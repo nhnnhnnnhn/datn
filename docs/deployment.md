@@ -27,7 +27,7 @@ logs, rolls back to the previously deployed tag and fails the job.
 |---|---|
 | `.github/workflows/ci.yml` | Tests and lint; runs on PRs and is called by `deploy.yml` |
 | `.github/workflows/deploy.yml` | CI → build and push images → deploy over Tailscale SSH |
-| `deploy/docker-compose.prod.yml` | Production stack: postgres on `:${DB_PORT}` (TLS only), backend, frontend on `127.0.0.1:${WEB_PORT}` and the NPM network |
+| `deploy/docker-compose.prod.yml` | Production stack: backend, frontend on `127.0.0.1:${WEB_PORT}` and the NPM network, plus an optional `db` service (postgres 18, volume `pgdata18`, healthcheck) behind the `db` compose profile; the live server uses an external database through `DATABASE_URL` |
 | `deploy/deploy.sh` | Runs on the server: pull, `up --wait`, record the tag, prune |
 | `deploy/pg_hba.conf` | Postgres client auth: TCP connections must use TLS and a password |
 | `deploy/.env.example` | Template for the server's `.env` |

@@ -13,7 +13,7 @@ echo "[DEPLOY] pulling images tag=$IMAGE_TAG previous=${previous:-none}"
 $compose pull
 
 echo "[DEPLOY] migrating database"
-# Starts db (waits for healthy) and stops before up, so a failed migration leaves the old app running
+# Starts the bundled db when COMPOSE_PROFILES=db (waits for healthy) and stops before up, so a failed migration leaves the old app running
 if ! $compose run --rm backend alembic upgrade head; then
   echo "[ERROR] [DEPLOY] migration failed tag=$IMAGE_TAG"
   exit 1
