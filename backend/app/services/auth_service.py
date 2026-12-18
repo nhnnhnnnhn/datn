@@ -114,3 +114,25 @@ def reset_password(db: Session, token: str, password: str) -> dict:
     db.commit()
     db.refresh(user)
     return {"token": create_access_token(str(user.id)), "user": user_out(user)}
+
+
+def update_profile(db: Session, user: User, name: str | None, daily_goal: int | None) -> dict:
+    if name is not None:
+        if not name.strip():
+            raise HTTPException(status_code=400, detail="Vui lòng nhập họ tên")
+        user.full_name = name.strip()
+    if daily_goal is not None:
+        if not 1 <= daily_goal <= 100:
+            raise HTTPException(status_code=400, detail="Mục tiêu mỗi ngày phải từ 1 đến 100")
+        user.daily_goal = daily_goal
+    db.commit()
+    db.refresh(user)
+    return user_out(user)
+
+
+def change_password(db: Session, user: User, current_password: str, new_password: str) -> None:
+    if not verify_password(current_password, user.password_hash):
+        raise HTTPException(status_code=400, detail="Mật khẩu hiện tại không đúng")
+    _validate_password(new_password)
+    user.password_hash = hash_password(new_password)
+    db.commit()

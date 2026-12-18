@@ -1,8 +1,15 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 
 from app.core.deps import CurrentUser, DbSession
 from app.lib.serializers import user_out
-from app.schemas.user import ForgotPasswordIn, LoginIn, RegisterIn, ResetPasswordIn
+from app.schemas.user import (
+    ChangePasswordIn,
+    ForgotPasswordIn,
+    LoginIn,
+    ProfileUpdateIn,
+    RegisterIn,
+    ResetPasswordIn,
+)
 from app.services import auth_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -31,3 +38,14 @@ def reset_password(body: ResetPasswordIn, db: DbSession):
 @router.get("/me")
 def me(user: CurrentUser):
     return user_out(user)
+
+
+@router.patch("/me")
+def update_me(body: ProfileUpdateIn, db: DbSession, user: CurrentUser):
+    return auth_service.update_profile(db, user, body.name, body.daily_goal)
+
+
+@router.post("/change-password", status_code=204)
+def change_password(body: ChangePasswordIn, db: DbSession, user: CurrentUser):
+    auth_service.change_password(db, user, body.current_password, body.new_password)
+    return Response(status_code=204)

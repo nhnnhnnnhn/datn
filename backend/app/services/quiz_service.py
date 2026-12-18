@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.config import get_settings
 from app.lib.serializers import idiom_out, quiz_out, quiz_result_out, quiz_summary_out
-from app.models import Idiom, Quiz, QuizAnswer, QuizAttempt, QuizQuestion, User
+from app.models import Deck, Flashcard, Idiom, Quiz, QuizAnswer, QuizAttempt, QuizQuestion, User
 from app.services.ai_path import ensure_ai_on_path
 
 
@@ -81,8 +81,25 @@ def generate(db: Session, user: User, config: dict) -> dict:
         raise HTTPException(status_code=400, detail="Không có thành ngữ để tạo quiz")
     all_dicts = [idiom_out(i) for i in all_rows]
 
+    deck_id = config.get("deckId")
+    pool_dicts = all_dicts
+    if deck_id:
+        if not db.query(Deck.id).filter(Deck.id == deck_id, Deck.user_id == user.id).first():
+            raise HTTPException(status_code=404, detail="Không tìm thấy bộ thẻ")
+        deck_idiom_ids = {
+            row[0]
+            for row in db.query(Flashcard.idiom_id).filter(
+                Flashcard.deck_id == deck_id, Flashcard.user_id == user.id
+            )
+        }
+        pool_dicts = [d for d in all_dicts if d["id"] in deck_idiom_ids]
+        if not pool_dicts:
+            raise HTTPException(status_code=400, detail="Bộ thẻ chưa có câu nào")
+        # The generator falls back to the whole bank when a filter empties the pool
+        topic = trait = None
+
     questions = generate_questions(
-        all_dicts,
+        pool_dicts,
         count=count,
         types=types,
         topic=topic,

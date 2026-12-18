@@ -22,3 +22,17 @@ class ResetPasswordIn(BaseModel):
 
     token: str = Field(min_length=1)
     password: str = Field(min_length=6)
+
+
+class ProfileUpdateIn(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    name: str | None = None
+    daily_goal: int | None = Field(default=None, alias="dailyGoal")
+
+
+class ChangePasswordIn(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    current_password: str = Field(alias="currentPassword")
+    new_password: str = Field(alias="newPassword")
