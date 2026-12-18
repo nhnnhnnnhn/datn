@@ -120,14 +120,13 @@ export default function Idioms() {
             <EmptyState title="Không tìm thấy câu phù hợp" description="Thử từ khoá ngắn hơn, gõ không dấu, hoặc bỏ bớt bộ lọc." />
           ) : (
             <>
-              {items.length === 0 && (
-                <p className="text-stone-600">Không có câu nào chứa đúng từ khoá này. Dưới đây là những câu có nghĩa gần.</p>
+              {items.length > 0 && (
+                <div className="-mt-4">
+                  {items.map((idiom) => (
+                    <IdiomResult key={idiom.id} idiom={idiom} />
+                  ))}
+                </div>
               )}
-              <div className="-mt-4">
-                {items.map((idiom) => (
-                  <IdiomResult key={idiom.id} idiom={idiom} />
-                ))}
-              </div>
               {similar.length > 0 && (
                 <div className={items.length > 0 ? 'mt-8' : undefined}>
                   <h3 className="text-sm font-semibold tracking-wide text-stone-500 uppercase">Câu có nghĩa gần</h3>
