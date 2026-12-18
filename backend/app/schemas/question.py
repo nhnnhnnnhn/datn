@@ -8,6 +8,7 @@ class QuizConfigIn(BaseModel):
     types: list[str] = Field(default_factory=lambda: ["meaning", "reverse", "fill_blank"])
     topic: str | None = None
     trait: str | None = None
+    deck_id: str | None = Field(default=None, alias="deckId")
     # true → LLM-assisted questions; false → rule-based. Omit → QUIZ_USE_LLM from .env
     ai_generate: bool | None = Field(default=None, alias="AI_generate")
 
