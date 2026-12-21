@@ -1,9 +1,9 @@
 # Deployment
 
 Every push to `dev` runs CI, builds the frontend and backend images, pushes them to GHCR and rolls
-them out on the server over Tailscale. The app is published at https://dev-datn.nhnhn.cloud through
-Cloudflare and Nginx Proxy Manager, and also with Tailscale Funnel.
-`main` is reserved for production and does not deploy yet.
+them out on the dev server over Tailscale. The app is published at https://dev-datn.nhnhn.cloud
+through Cloudflare and Nginx Proxy Manager, and also with Tailscale Funnel.
+Every push to `main` does the same for the production server (see [Production](#production)).
 
 ```
 push dev ─▶ ci (frontend test+build, backend ruff+pytest)
@@ -18,7 +18,7 @@ internet ─▶ <server>.<tailnet>.ts.net:10000 (Funnel, raw TCP) ─▶ 127.0.0
 ```
 
 Pull requests only run `ci.yml`. The deploy workflow can also be started by hand from the Actions
-tab (`workflow_dispatch`); started on any branch other than `dev`, it runs CI only.
+tab (`workflow_dispatch`); started on any branch other than `dev` or `main`, it runs CI only.
 
 If the new containers do not become healthy within 180 s, `deploy.sh` prints their status and
 logs, rolls back to the previously deployed tag and fails the job.
@@ -26,7 +26,8 @@ logs, rolls back to the previously deployed tag and fails the job.
 | File | Purpose |
 |---|---|
 | `.github/workflows/ci.yml` | Tests and lint; runs on PRs and is called by `deploy.yml` |
-| `.github/workflows/deploy.yml` | CI → build and push images → deploy over Tailscale SSH |
+| `.github/workflows/deploy.yml` | CI → build and push images → call `rollout.yml` for dev (branch `dev`) or production (branch `main`) |
+| `.github/workflows/rollout.yml` | Reusable: deploy one server over Tailscale SSH |
 | `deploy/docker-compose.prod.yml` | Production stack: backend, frontend on `127.0.0.1:${WEB_PORT}` and the NPM network, plus an optional `db` service (postgres 18, volume `pgdata18`, healthcheck) behind the `db` compose profile; the live server uses an external database through `DATABASE_URL` |
 | `deploy/deploy.sh` | Runs on the server: pull, `up --wait`, record the tag, prune |
 | `deploy/pg_hba.conf` | Postgres client auth: TCP connections must use TLS and a password |
@@ -108,6 +109,34 @@ service worker to register. Optionally add required reviewers to the `dev` envir
 
 Images are pushed with the workflow's `GITHUB_TOKEN`, and the server logs in to GHCR with that same
 short-lived token on every deploy, so no personal access token is stored anywhere.
+
+## Production
+
+Branch `main` deploys to its own server with its own `.env`, using the same
+`deploy/` files as dev. Images are the same repository with `VITE_USE_MOCK=false` baked in; each
+push is tagged `<sha>` and `main`.
+
+Server `datn` (Ubuntu, public IP, Tailscale name `datn-prod`, tag `tag:server`), set up like
+[step 2](#2-server-linux-with-docker) plus a firewall (`ufw`: 22, 80, 443) and Nginx Proxy Manager
+in `/opt/nginx-proxy-manager` (admin UI on `127.0.0.1:81` only; reach it with
+`ssh -L 8181:127.0.0.1:81 datn`, then http://127.0.0.1:8181).
+
+The `.env` is a copy of the dev one (same `DATABASE_URL`, `LLM_*`, `SMTP_*`) with its own
+`SECRET_KEY`, so tokens issued by one environment are not valid on the other.
+
+**Production shares the dev database.** Both environments read and write the same data, and
+Alembic migrations run from both branches on every deploy: a migration merged to `dev` is applied
+to production data before `main` has the code for it, so keep migrations backward compatible (add,
+do not drop or rename) until `main` catches up. To split them later, point production's
+`DATABASE_URL` at its own database, or set `COMPOSE_PROFILES=db` plus `POSTGRES_PASSWORD` for the
+bundled one.
+
+Repository **variables** for production (named `PROD_*` so a missing one fails the run instead of
+falling back to the dev server): `PROD_DEPLOY_HOST` (`datn-prod`), `PROD_DEPLOY_USER` (`deploy`),
+`PROD_DEPLOY_PATH` (`/opt/vivid-learn`), `PROD_APP_URL` (`https://datn.nhnhn.cloud`). The Tailscale OAuth
+secrets are shared with dev. Add required reviewers to the `production` environment
+(**Settings → Environments**) to gate deploys. Domain: Cloudflare DNS plus an NPM proxy host
+pointing at `vivid-learn-frontend:80`, as in the next section.
 
 ## Custom domain (Cloudflare + Nginx Proxy Manager)
 
