@@ -112,20 +112,28 @@ short-lived token on every deploy, so no personal access token is stored anywher
 
 ## Production
 
-Branch `main` deploys to its own server with its own `.env` and database, using the same
+Branch `main` deploys to its own server with its own `.env`, using the same
 `deploy/` files as dev. Images are the same repository with `VITE_USE_MOCK=false` baked in; each
 push is tagged `<sha>` and `main`.
 
 Server `datn` (Ubuntu, public IP, Tailscale name `datn-prod`, tag `tag:server`), set up like
 [step 2](#2-server-linux-with-docker) plus a firewall (`ufw`: 22, 80, 443) and Nginx Proxy Manager
 in `/opt/nginx-proxy-manager` (admin UI on `127.0.0.1:81` only; reach it with
-`ssh -L 8181:127.0.0.1:81 datn`, then http://127.0.0.1:8181). The `.env` uses the bundled database
-(`COMPOSE_PROFILES=db`, volume `pgdata18`, no published port); set `DATABASE_URL` to use an
-external one instead. Fill in `LLM_API_KEY`, `SMTP_*` and the rest as in `deploy/.env.example`.
+`ssh -L 8181:127.0.0.1:81 datn`, then http://127.0.0.1:8181).
+
+The `.env` is a copy of the dev one (same `DATABASE_URL`, `LLM_*`, `SMTP_*`) with its own
+`SECRET_KEY`, so tokens issued by one environment are not valid on the other.
+
+**Production shares the dev database.** Both environments read and write the same data, and
+Alembic migrations run from both branches on every deploy: a migration merged to `dev` is applied
+to production data before `main` has the code for it, so keep migrations backward compatible (add,
+do not drop or rename) until `main` catches up. To split them later, point production's
+`DATABASE_URL` at its own database, or set `COMPOSE_PROFILES=db` plus `POSTGRES_PASSWORD` for the
+bundled one.
 
 Repository **variables** for production (named `PROD_*` so a missing one fails the run instead of
 falling back to the dev server): `PROD_DEPLOY_HOST` (`datn-prod`), `PROD_DEPLOY_USER` (`deploy`),
-`PROD_DEPLOY_PATH` (`/opt/vivid-learn`), `PROD_APP_URL` (public https URL). The Tailscale OAuth
+`PROD_DEPLOY_PATH` (`/opt/vivid-learn`), `PROD_APP_URL` (`https://datn.nhnhn.cloud`). The Tailscale OAuth
 secrets are shared with dev. Add required reviewers to the `production` environment
 (**Settings → Environments**) to gate deploys. Domain: Cloudflare DNS plus an NPM proxy host
 pointing at `vivid-learn-frontend:80`, as in the next section.
