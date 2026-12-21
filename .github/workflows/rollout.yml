@@ -1,0 +1,60 @@
+name: rollout
+
+# Deploys the images built for github.sha to one server over Tailscale SSH.
+# Called by deploy.yml for dev and production.
+on:
+  workflow_call:
+    inputs:
+      environment: {type: string, required: false, default: ""}
+      host: {type: string, required: false, default: ""}
+      user: {type: string, required: false, default: ""}
+      path: {type: string, required: false, default: ""}
+      app_url: {type: string, required: false, default: ''}
+
+permissions:
+  contents: read
+
+jobs:
+  rollout:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ inputs.app_url }}
+    env:
+      DEPLOY_HOST: ${{ inputs.host }}
+      DEPLOY_USER: ${{ inputs.user }}
+      DEPLOY_PATH: ${{ inputs.path }}
+      TARGET: ${{ inputs.user }}@${{ inputs.host }}
+    steps:
+      - name: Check deploy variables
+        run: |
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH; do
+            if [ -z "$(printenv "$name")" ]; then
+              echo "::error::Deploy variable for $name is not set for ${{ inputs.environment }} (see docs/deployment.md)"
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@v7
+      - uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf 'Host %s\n  StrictHostKeyChecking accept-new\n  ConnectTimeout 20\n' \
+            "$DEPLOY_HOST" >> ~/.ssh/config
+      - name: Upload deploy files
+        run: |
+          ssh "$TARGET" "mkdir -p '$DEPLOY_PATH'"
+          scp deploy/docker-compose.prod.yml deploy/deploy.sh deploy/pg_hba.conf "$TARGET:$DEPLOY_PATH/"
+      - name: Log in to GHCR on the server
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" \
+            | ssh "$TARGET" "docker login ghcr.io -u '${{ github.actor }}' --password-stdin"
+      - name: Roll out
+        run: ssh "$TARGET" "IMAGE_TAG='${{ github.sha }}' sh '$DEPLOY_PATH/deploy.sh'"

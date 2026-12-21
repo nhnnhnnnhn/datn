@@ -111,50 +111,52 @@ export default function Idioms() {
       </div>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <Section title={q ? `Kết quả cho “${q}”` : 'Thành ngữ, tục ngữ'} count={query.data ? `${total} câu` : undefined}>
+        <Section title={q ? `Kết quả cho “${q}”` : 'Thành ngữ, tục ngữ'} count={query.data ? (similar.length > 0 ? `${total} khớp từ khoá, ${similar.length} nghĩa gần` : `${total} câu`) : undefined}>
           {query.error ? (
             <ErrorMessage error={query.error} />
           ) : query.isLoading ? (
             <Spinner />
           ) : items.length === 0 && similar.length === 0 ? (
             <EmptyState title="Không tìm thấy câu phù hợp" description="Thử từ khoá ngắn hơn, gõ không dấu, hoặc bỏ bớt bộ lọc." />
-          ) : items.length === 0 ? (
-            <p className="text-stone-600">Không có câu nào chứa đúng từ khoá này. Dưới đây là những câu có nghĩa gần.</p>
           ) : (
             <>
-              <div className="-mt-4">
-                {items.map((idiom) => (
-                  <IdiomResult key={idiom.id} idiom={idiom} />
-                ))}
-              </div>
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-                <Pagination page={page} pages={pages} onChange={goToPage} />
-                <label className="flex items-center gap-2 text-sm text-stone-600">
-                  Số câu mỗi trang
-                  <Select
-                    value={pageSize}
-                    onChange={(e) => update({ size: e.target.value === String(PAGE_SIZES[1]) ? undefined : e.target.value, page: undefined })}
-                    className="h-8 w-auto"
-                  >
-                    {PAGE_SIZES.map((n) => (
-                      <option key={n} value={n}>
-                        {n}
-                      </option>
+              {items.length > 0 && (
+                <div className="-mt-4">
+                  {items.map((idiom) => (
+                    <IdiomResult key={idiom.id} idiom={idiom} />
+                  ))}
+                </div>
+              )}
+              {similar.length > 0 && (
+                <div className={items.length > 0 ? 'mt-8' : undefined}>
+                  <h3 className="text-sm font-semibold tracking-wide text-stone-500 uppercase">Câu có nghĩa gần</h3>
+                  <div>
+                    {similar.map((idiom) => (
+                      <IdiomResult key={idiom.id} idiom={idiom} />
                     ))}
-                  </Select>
-                </label>
-              </div>
+                  </div>
+                </div>
+              )}
+              {items.length > 0 && (
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                  <Pagination page={page} pages={pages} onChange={goToPage} />
+                  <label className="flex items-center gap-2 text-sm text-stone-600">
+                    Số câu mỗi trang
+                    <Select
+                      value={pageSize}
+                      onChange={(e) => update({ size: e.target.value === String(PAGE_SIZES[1]) ? undefined : e.target.value, page: undefined })}
+                      className="h-8 w-auto"
+                    >
+                      {PAGE_SIZES.map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </Select>
+                  </label>
+                </div>
+              )}
             </>
-          )}
-          {!query.error && !query.isLoading && similar.length > 0 && (
-            <div className="mt-10">
-              <h3 className="text-sm font-semibold tracking-wide text-stone-500 uppercase">Câu có nghĩa gần</h3>
-              <div className="mt-1">
-                {similar.map((idiom) => (
-                  <IdiomResult key={idiom.id} idiom={idiom} />
-                ))}
-              </div>
-            </div>
           )}
         </Section>
 
