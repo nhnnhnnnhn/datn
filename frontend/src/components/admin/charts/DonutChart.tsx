@@ -52,11 +52,11 @@ export function DonutChart({ slices, centerLabel }: { slices: DonutSlice[]; cent
               />
             ))}
         </g>
-        <text x={SIZE / 2} y={SIZE / 2 - 2} textAnchor="middle" className="fill-stone-900 text-[26px] font-semibold">
+        <text x={SIZE / 2} y={SIZE / 2 - 2} textAnchor="middle" className="fill-stone-900 text-[22px] font-semibold">
           {(focused ? focused.value : total).toLocaleString('vi-VN')}
         </text>
         <text x={SIZE / 2} y={SIZE / 2 + 16} textAnchor="middle" className="fill-stone-500 text-[11px]">
-          {focused ? `${focused.label} · ${percent(focused.value)}%` : centerLabel}
+          {focused ? `${percent(focused.value)}%` : centerLabel}
         </text>
       </svg>
 
